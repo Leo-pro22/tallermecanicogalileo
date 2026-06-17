@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agendar Cita - Galileo Garage</title>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+
+<body>
+
+<header>
+    <h1>Agendar Cita</h1>
+
+    <nav>
+        <a href="inicio.html">Inicio</a>
+        <a href="servicios.html">Servicios</a>
+        <a href="contacto.html">Contacto</a>
+    </nav>
+</header>
+
+<main class="contenido">
+
+<section>
+    <h2>Agenda tu servicio</h2>
+
+    <form id="formCita">
+
+        <label for="nombre">Nombre:</label>
+        <input type="text" id="nombre" required>
+
+        <label for="telefono">Teléfono:</label>
+        <input type="tel" id="telefono" required>
+
+        <label for="fecha">Fecha:</label>
+        <input type="date" id="fecha" required>
+
+        <button type="submit">Agendar Cita</button>
+
+    </form>
+
+    <p id="mensaje"></p>
+
+</section>
+
+</main>
+
+<footer>
+    <p>Galileo Garage</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const supabaseUrl = "https://vdoclvetytngpkpeewhd.supabase.co";
+
+const supabaseKey = "sb_publishable_cZobpH9oKiu-4LfT4Qt1pg_X_i5mZS1";
+
+const supabase = window.supabase.createClient(
+    supabaseUrl,
+    supabaseKey
+);
+
+const formulario = document.getElementById("formCita");
+const mensaje = document.getElementById("mensaje");
+
+alert("JavaScript cargado correctamente");
+
+formulario.addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    alert("Botón Agendar presionado");
+
+    mensaje.textContent = "Guardando cita...";
+
+    const nombre = document.getElementById("nombre").value;
+    const telefono = document.getElementById("telefono").value;
+    const fecha = document.getElementById("fecha").value;
+
+    try {
+
+        const { data: cliente, error: errorCliente } = await supabase
+            .from("clientes")
+            .insert([
+                {
+                    nombre: nombre,
+                    telefono: telefono
+                }
+            ])
+            .select();
+
+        if (errorCliente) throw errorCliente;
+
+        const idCliente = cliente[0].id_cliente;
+
+        const { error: errorCita } = await supabase
+            .from("citas")
+            .insert([
+                {
+                    id_cliente: idCliente,
+                    fecha: fecha,
+                    estado: "Pendiente"
+                }
+            ]);
+
+        if (errorCita) throw errorCita;
+
+        mensaje.textContent = "Cita registrada correctamente";
+
+        formulario.reset();
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensaje.textContent =
+            "Error al registrar la cita. Revisa la clave de Supabase o los permisos.";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
+
